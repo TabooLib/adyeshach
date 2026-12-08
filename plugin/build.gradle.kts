@@ -19,8 +19,6 @@ taboolib {
             name("BetonQuest").optional(true)
         }
     }
-    // asm
-    relocate("org.objectweb.asm.", "org.objectweb.asm9.")
     // include
     relocate("com.eatthepath.uuid.", "ink.ptms.adyeshach.taboolib.library.uuid.")
     relocate("org.spongepowered.math.", "ink.ptms.adyeshach.taboolib.library.math.")

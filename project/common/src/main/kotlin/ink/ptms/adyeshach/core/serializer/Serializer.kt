@@ -2,7 +2,7 @@ package ink.ptms.adyeshach.core.serializer
 
 import com.google.gson.GsonBuilder
 import org.bukkit.inventory.ItemStack
-import taboolib.common.io.runningClassMapInJar
+import taboolib.common.io.findClassesWithAnnotation
 
 /**
  * Adyeshach
@@ -16,11 +16,9 @@ object Serializer {
     val gson = GsonBuilder()
         .setPrettyPrinting()
         .excludeFieldsWithoutExposeAnnotation().run {
-            runningClassMapInJar.forEach { (_, cls) ->
-                if (cls.hasAnnotation(SerializerType::class.java)) {
-                    val type = cls.getAnnotation(SerializerType::class.java).type("baseClass").instance
-                    registerTypeHierarchyAdapter(type, cls.newInstance())
-                }
+            findClassesWithAnnotation<SerializerType>().forEach { cls ->
+                val type = cls.toClass().getAnnotation(SerializerType::class.java).baseClass.java
+                registerTypeHierarchyAdapter(type, cls.newInstance())
             }
             create()
         }!!
