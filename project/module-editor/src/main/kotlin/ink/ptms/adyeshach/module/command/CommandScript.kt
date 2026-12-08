@@ -11,7 +11,7 @@ import taboolib.common.platform.command.CommandHeader
 import taboolib.common.platform.command.mainCommand
 import taboolib.common.platform.command.subCommand
 import taboolib.common.platform.function.adaptCommandSender
-import taboolib.common.platform.function.getOpenContainers
+import taboolib.common.runtime.kernel.KernelHooks
 import taboolib.expansion.createHelper
 import taboolib.module.kether.Kether
 import taboolib.module.kether.KetherShell
@@ -43,11 +43,11 @@ object CommandScript {
                 // ver
                 dynamic(comment = "args", optional = true) {
                     execute<CommandSender> { sender, context, argument ->
-                        commandRun(sender, context.argument(-2), context.argument(-1), argument.split(" ").toTypedArray())
+                        commandRun(sender, context["file"], context["viewer"], argument.split(" ").toTypedArray())
                     }
                 }
                 execute<CommandSender> { sender, context, argument ->
-                    commandRun(sender, context.argument(-1), argument)
+                    commandRun(sender, context["file"], argument)
                 }
             }
             execute<CommandSender> { sender, _, argument ->
@@ -126,9 +126,8 @@ object CommandScript {
             if (!sender.isOp) {
                 sender.sendMessage("§c§l[Adyeshach] §7You do not have permission.")
             }
-            getOpenContainers().forEach { it ->
-                sender.sendMessage(" §5§l‹ ›§f §7${it.name} §8${it.javaClass.simpleName}")
-                it.call("test", emptyArray());
+            KernelHooks.getActivePlugins().forEach { ctx ->
+                sender.sendMessage(" §5§l‹ ›§f §7${ctx.pluginId} §8${ctx.pluginVersion}")
             }
         }
     }

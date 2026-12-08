@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     java
-    id("io.izzel.taboolib") version "2.0.39" apply false
+    id("io.izzel.taboolib") version "3.0.1" apply false
     id("org.jetbrains.kotlin.jvm") version "1.8.22" apply false
 }
 
@@ -21,7 +21,7 @@ subprojects {
             install(BukkitNMSDataSerializer)
             // repoTabooLib = project.repositories.mavenLocal().url.toString()
         }
-        version { taboolib = "6.3.0-0e3a911" }
+        version { taboolib = "6.5.0-9f44116" }
     }
     repositories {
         mavenLocal()
@@ -30,6 +30,8 @@ subprojects {
     }
     dependencies {
         compileOnly(kotlin("stdlib"))
+        compileOnly("io.izzel.taboolib:common-legacy-api:6.5.0-9f44116")
+        compileOnly("io.izzel.taboolib:common-reflex:6.5.0-9f44116")
         // server
         compileOnly("ink.ptms.core:v11604:11604")
         compileOnly("ink.ptms:nms-all:1.0.0")

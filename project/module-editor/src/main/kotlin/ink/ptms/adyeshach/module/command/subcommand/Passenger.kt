@@ -24,14 +24,14 @@ val passengerSubCommand = subCommand {
             dynamic("other-id") {
                 suggestEntityList()
                 execute<CommandSender> { sender, ctx, _ ->
-                    val other = Command.finder.getEntitiesFromIdOrUniqueId(ctx["other-id"], sender as? Player).filter { !it.isDerived() }
+                    val other = Command.finder.getEntitiesFromIdOrUniqueId(ctx["other-id"], sender as? Player)
                     if (other.isEmpty()) {
                         sender.sendLang("command-passenger-not-found", ctx["other-id"])
                         return@execute
                     }
                     multiControl<EntitySource.Empty>(sender, ctx["id"], STANDARD_PASSENGER_ADD_TRACKER, unified = false) {
                         // 骑自己
-                        if (it == other) {
+                        if (it in other) {
                             sender.sendLang("command-passenger-add-self")
                             return@execute
                         }

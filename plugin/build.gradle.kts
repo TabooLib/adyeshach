@@ -19,8 +19,6 @@ taboolib {
             name("BetonQuest").optional(true)
         }
     }
-    // asm
-    relocate("org.objectweb.asm.", "org.objectweb.asm9.")
     // include
     relocate("com.eatthepath.uuid.", "ink.ptms.adyeshach.taboolib.library.uuid.")
     relocate("org.spongepowered.math.", "ink.ptms.adyeshach.taboolib.library.math.")
@@ -67,6 +65,11 @@ publishing {
         }
     }
     publications {
+        create<MavenPublication>("pluginJar") {
+            groupId = "ink.ptms"
+            artifactId = "adyeshach"
+            artifact(tasks.jar)
+        }
         // API 发布配置
         create<MavenPublication>("api") {
             groupId = "ink.ptms.adyeshach"
