@@ -9,9 +9,11 @@ import ink.ptms.adyeshach.minecraft.ChunkPos
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.World
+import org.bukkit.event.world.ChunkLoadEvent
+import org.bukkit.event.world.ChunkUnloadEvent
 import org.bukkit.event.world.WorldUnloadEvent
+import taboolib.common.platform.event.EventPriority
 import taboolib.common.platform.event.SubscribeEvent
-import taboolib.common.platform.function.submitAsync
 import taboolib.platform.util.runTask
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -39,7 +41,13 @@ class ChunkAccess(val world: World) {
         .build<Long, MinecraftWorldAccess.BlockAccess>()
 
     fun isChunkLoaded(chunkX: Int, chunkZ: Int): Boolean {
-        return loadingCache.get(ChunkPos.asLong(chunkX, chunkZ))!!
+        val key = ChunkPos.asLong(chunkX, chunkZ)
+        loadingCache.getIfPresent(key)?.let { return it }
+        val loaded = world.isChunkLoaded(chunkX, chunkZ)
+        if (loaded) {
+            loadingCache.put(key, true)
+        }
+        return loaded
     }
 
     fun getBlockAccess(chunkX: Int, chunkZ: Int): MinecraftWorldAccess.BlockAccess {
@@ -117,18 +125,36 @@ class ChunkAccess(val world: World) {
         private val chunkAccess: MutableMap<String, ChunkAccess> = ConcurrentHashMap()
 
         fun getChunkAccess(world: World): ChunkAccess {
-            return if (chunkAccess.containsKey(world.name)) {
-                chunkAccess[world.name]!!
-            } else {
-                val access = ChunkAccess(world)
-                chunkAccess[world.name] = access
-                access
+            val existing = chunkAccess[world.name]
+            if (existing != null && existing.world === world) {
+                return existing
+            }
+            return chunkAccess.compute(world.name) { _, current ->
+                if (current != null && current.world === world) current else ChunkAccess(world)
+            }!!
+        }
+
+        @SubscribeEvent(priority = EventPriority.MONITOR)
+        private fun onChunkLoad(e: ChunkLoadEvent) {
+            val access = chunkAccess[e.world.name] ?: return
+            if (access.world === e.world) {
+                access.loadingCache.put(ChunkPos.asLong(e.chunk.x, e.chunk.z), true)
+            }
+        }
+
+        @SubscribeEvent(priority = EventPriority.MONITOR)
+        private fun onChunkUnload(e: ChunkUnloadEvent) {
+            val access = chunkAccess[e.world.name] ?: return
+            if (access.world === e.world) {
+                access.loadingCache.invalidate(ChunkPos.asLong(e.chunk.x, e.chunk.z))
             }
         }
 
         @SubscribeEvent
         private fun onUnload(e: WorldUnloadEvent) {
-            submitAsync { chunkAccess.remove(e.world.name) }
+            chunkAccess.compute(e.world.name) { _, current ->
+                if (current != null && current.world === e.world) null else current
+            }
         }
     }
 }

@@ -37,6 +37,7 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentSkipListSet
 import java.util.function.Function
+import kotlin.math.floor
 
 /**
  * Adyeshach
@@ -58,8 +59,8 @@ abstract class DefaultEntityInstance(entityType: EntityTypes = EntityTypes.ZOMBI
     override val yaw get() = clientPosition.yaw
     override val pitch get() = clientPosition.pitch
     override val world: World get() = clientPosition.world
-    override val chunkX get() = (x / 16).toInt()
-    override val chunkZ get() = (z / 16).toInt()
+    override val chunkX get() = floor(x).toInt() shr 4
+    override val chunkZ get() = floor(z).toInt() shr 4
 
     // ═══════════════════════════════════════════════════════════════════════════════
     // 核心属性
